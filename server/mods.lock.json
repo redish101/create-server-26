@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.269",
+  "java": 21,
+  "mods": [
+    {
+      "id": "create",
+      "name": "Create",
+      "modIds": [
+        "create"
+      ],
+      "version": "6.0.10+mc1.21.1",
+      "filename": "create-1.21.1-6.0.10.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/UjX6dr61/create-1.21.1-6.0.10.jar",
+        "sha512": "11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b",
+        "size": 19123767
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "LNytGWDc",
+        "versionId": "UjX6dr61",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/create"
+      },
+      "serverOnly": false,
+      "group": "create",
+      "notes": "服务端与客户端版本必须一致；Create 6.0.10 为整个生态的锁定版本。"
+    },
+    {
+      "id": "lithium",
+      "name": "Lithium",
+      "modIds": [
+        "lithium"
+      ],
+      "version": "mc1.21.1-0.15.4-neoforge",
+      "filename": "lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar",
+        "sha512": "2735da2088b88a8bdcd4ad02a2b6fffbfd3925557cefd4fa54b5477dfb9e582ea7f521300c060f57dff1325dd21bff276b7333363ad3371ed6893e3de9eca9cd",
+        "size": 774220
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "gvQqBUqZ",
+        "versionId": "DDUrRVCA",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/lithium"
+      },
+      "serverOnly": false,
+      "group": "performance-base",
+      "notes": "通用性能底座；0.15.4 已包含 NeoForge 修复。"
+    },
+    {
+      "id": "ferritecore",
+      "name": "FerriteCore",
+      "modIds": [
+        "ferritecore"
+      ],
+      "version": "7.0.3-neoforge",
+      "filename": "ferritecore-7.0.3-neoforge.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar",
+        "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+        "size": 121559
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "uXXizFIs",
+        "versionId": "x7kQWVju",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/ferrite-core"
+      },
+      "serverOnly": false,
+      "group": "performance-base",
+      "notes": "通用性能底座；压缩内存占用，默认 4G 堆的关键之一。"
+    },
+    {
+      "id": "modernfix",
+      "name": "ModernFix",
+      "modIds": [
+        "modernfix"
+      ],
+      "version": "5.29.2+mc1.21.1",
+      "filename": "modernfix-neoforge-5.29.2+mc1.21.1.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/sKWZJdbL/modernfix-neoforge-5.29.2%2Bmc1.21.1.jar",
+        "sha512": "5772379ce63ce857cde1ae6d3d37cb4630604193a660d7f49e2e1bb9e01d4fe70e3233bf9c091a7aa65a747c55cc58b479748fd068723cfe6336e5ad12bd86f1",
+        "size": 633044
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "nmDcB62a",
+        "versionId": "sKWZJdbL",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/modernfix"
+      },
+      "serverOnly": false,
+      "group": "performance-base",
+      "notes": "通用性能底座；5.29.2 满足文档 5.27.4+ 的要求。"
+    },
+    {
+      "id": "scalablelux",
+      "name": "ScalableLux",
+      "modIds": [
+        "scalablelux"
+      ],
+      "version": "0.1.0.1+neoforge.1cb1e91",
+      "filename": "ScalableLux-0.1.0.1+neoforge.1cb1e91-all.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/j10HNoNf/ScalableLux-0.1.0.1%2Bneoforge.1cb1e91-all.jar",
+        "sha512": "9378b6a70eca81b018121c01a1467c16245ee3f0bb3cfeece6e9045508ae18834256aed4a72d045df9fc3feca94f006518788260e47094173fa64c39d8450223",
+        "size": 176443
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "Ps1zyz6x",
+        "versionId": "j10HNoNf",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/scalablelux"
+      },
+      "serverOnly": false,
+      "group": "performance-base",
+      "notes": "通用性能底座；0.1.0.1 修复末地区块错误剔除等问题，客户端/服务端通用。"
+    },
+    {
+      "id": "clumps",
+      "name": "Clumps",
+      "modIds": [
+        "clumps"
+      ],
+      "version": "19.0.0.1",
+      "filename": "Clumps-neoforge-1.21.1-19.0.0.1.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/jo7lDoK4/Clumps-neoforge-1.21.1-19.0.0.1.jar",
+        "sha512": "314d8d8e640d73041f27e0f3f2cad7aad8b4c77dbd7fb31700ef7760362261f77085eed5289555c725d99c3f47a114e7290cd608f39c9f0f12ef74958463bdcc",
+        "size": 18382
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "Wnxd13zP",
+        "versionId": "jo7lDoK4",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/clumps"
+      },
+      "serverOnly": false,
+      "group": "performance-base",
+      "notes": "通用性能底座；合并经验球。"
+    },
+    {
+      "id": "spark",
+      "name": "spark",
+      "modIds": [
+        "spark"
+      ],
+      "version": "1.10.124-neoforge",
+      "filename": "spark-1.10.124-neoforge.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/v5qtqRQi/spark-1.10.124-neoforge.jar",
+        "sha512": "f86ce34f2759c69df82578c397ff55b666c84626229a98f598458b960c21b38c95d6bfef4772af7f963c4f4868e5e2d9aef6b99c1d51bab55bf45e0e6e6b5ed4",
+        "size": 3642581
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "l6YH9Als",
+        "versionId": "v5qtqRQi",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/spark"
+      },
+      "serverOnly": false,
+      "group": "performance-base",
+      "notes": "通用性能底座；轻量性能采样工具，可用 /spark 诊断。"
+    },
+    {
+      "id": "alltheleaks",
+      "name": "AllTheLeaks",
+      "modIds": [
+        "alltheleaks"
+      ],
+      "version": "1.1.16+1.21.1-neoforge",
+      "filename": "alltheleaks-1.1.16-1.21.1-neoforge.jar",
+      "download": {
+        "url": "https://mediafilez.forgecdn.net/files/9498/307/alltheleaks-1.1.16-1.21.1-neoforge.jar",
+        "sha512": "75e89a56bf0d6f2a61e83ceb31d5ebf40d3d7f7b9be342074fadf5c9b5de62d4b50c4c47801baec6598ff8384435e5eee8e72b5361eb8d6c996d5b39b086faa9",
+        "size": 573753
+      },
+      "source": {
+        "platform": "curseforge",
+        "fileId": "9498307",
+        "url": "https://www.curseforge.com/minecraft/mc-mods/alltheleaks/files/9498307"
+      },
+      "serverOnly": false,
+      "group": "performance-base",
+      "notes": "修复长期运行的内存泄漏；选用 1.21.1 NeoForge 的 1.1.16，未采用 2.0.0。"
+    },
+    {
+      "id": "kineticboost",
+      "name": "Create: Kinetic Boost",
+      "modIds": [
+        "kineticboost"
+      ],
+      "version": "1.0.1",
+      "filename": "kineticboost-1.0.1.jar",
+      "download": {
+        "url": "https://github.com/kysjzxd1207/kineticboost/releases/download/v1.0.1/kineticboost-1.0.1.jar",
+        "sha512": "ee152b7dff22b6fed4bf5e9ad6c31627a3e6ac831fd53310e112f76f3113c71784bafdea846d657cda7bd5b4f5e183cdd9ea369777d7a090717a1244f4a68cdd",
+        "size": 16524
+      },
+      "source": {
+        "platform": "github",
+        "repository": "kysjzxd1207/kineticboost",
+        "tag": "v1.0.1",
+        "url": "https://github.com/kysjzxd1207/kineticboost/releases/tag/v1.0.1"
+      },
+      "serverOnly": false,
+      "group": "create-optimization",
+      "notes": "Create 动力学网络优化；1.0.1 满足文档 1.0.0+ 要求，可用 /kineticboost stats。"
+    },
+    {
+      "id": "cao",
+      "name": "Create: Advanced Optimization",
+      "modIds": [
+        "createadvancedoptimization"
+      ],
+      "version": "1.7",
+      "filename": "createadvancedoptimization-1.7.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/f3JX8LxI/versions/TlOsFsDD/createadvancedoptimization-1.7.jar",
+        "sha512": "5a3c3415b4a0003079c1420be4476eb27941bc141fc1da5b43dadb52a397b13842dac5ca7b8797a645ed90eb4514f8fee00188c420602739e21fa9f6659a4658",
+        "size": 819071
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "f3JX8LxI",
+        "versionId": "TlOsFsDD",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/create-advanced-optimization"
+      },
+      "serverOnly": false,
+      "group": "create-optimization",
+      "notes": "强制锁定 Create 6.0.10；选用文档推荐的 1.7（不选 1.8）。不要单独升级 Create。"
+    },
+    {
+      "id": "stellar",
+      "name": "StellarCreateOptimization",
+      "modIds": [
+        "stellarcreateoptimization"
+      ],
+      "version": "1.1.5",
+      "filename": "stellarcreateoptimization-neoforge-1.21.1-1.1.5.jar",
+      "download": {
+        "url": "https://mediafilez.forgecdn.net/files/10269/706/stellarcreateoptimization-neoforge-1.21.1-1.1.5.jar",
+        "sha512": "e07e632883f30628554119313e9ac46f6c302a3fa79b131b120bbbc6905dc4afca63433ab85ce2b50b3f239c10e30eb1be8ee8ca7bff6dc1994eefbc8546c3dd",
+        "size": 2044389
+      },
+      "source": {
+        "platform": "curseforge",
+        "fileId": "10269706",
+        "url": "https://www.curseforge.com/minecraft/mc-mods/stellarcreateoptimization/files/10269706"
+      },
+      "serverOnly": false,
+      "group": "create-optimization",
+      "notes": "Create 6.0.x 优化；1.1.5 满足文档 1.1.1fix/1.1.0 的要求。未设置 displayTest，客户端也需安装；其 CLIENT 依赖 Sodium 已满足。"
+    },
+    {
+      "id": "arcadia",
+      "name": "Arcadia Patch Create",
+      "modIds": [
+        "arcadia_patch_create"
+      ],
+      "version": "1.4.5",
+      "filename": "arcadia-patch-create-1.4.5.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/VEknrmqM/versions/fyqDZqOh/arcadia-patch-create-1.4.5.jar",
+        "sha512": "01bd58667e96f15bc0937bb4b3f1452051d9722625681d4212bc0416d52c01c5357b6fb7147b6f32ef5e584a176ad32f066706c96adcd9bd028686581201e012",
+        "size": 133902
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "VEknrmqM",
+        "versionId": "fyqDZqOh",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/arcadia-patch-create"
+      },
+      "serverOnly": false,
+      "group": "create-optimization",
+      "notes": "纯服务端优化，1.4.5；未设置 displayTest，客户端也需安装。"
+    },
+    {
+      "id": "lazytick",
+      "name": "Create: LazyTick",
+      "modIds": [
+        "createlazytick"
+      ],
+      "version": "1.21.1-2.6.25-6.0.10",
+      "filename": "CreateLazyTick-2.6.25-6.0.10-neoforge-1.21.1.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/Z0d7hFh4/versions/T7P4cSSt/CreateLazyTick-2.6.25-6.0.10-neoforge-1.21.1.jar",
+        "sha512": "162370d0afe8fd16225cb88364ac50a5219504c8d49200ce3e9ecfbf99747cfba21409303ff6768060fe2530cfdf931d1c8c50644333d85271ed8c514dfeaaed",
+        "size": 473591
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "Z0d7hFh4",
+        "versionId": "T7P4cSSt",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/createlazytick"
+      },
+      "serverOnly": false,
+      "group": "create-optimization",
+      "notes": "精确使用文档版本 1.21.1-2.6.25-6.0.10；空闲机器轮询优化。"
+    },
+    {
+      "id": "threaded-trains",
+      "name": "Create: Threaded Trains",
+      "modIds": [
+        "createthreadedtrains"
+      ],
+      "version": "1.21.1-1.0.0",
+      "filename": "createthreadedtrains-neoforge-1.21.1-1.0.0.jar",
+      "download": {
+        "url": "https://cdn.modrinth.com/data/RYJzdkDr/versions/ry1hvo4l/createthreadedtrains-neoforge-1.21.1-1.0.0.jar",
+        "sha512": "93511d32e8c7484fdcfd90646d48f297ba3188788e0ea6412900be38ae6b82e69bc131bbb011519b52ac0728a7dfd531c0ac356a7935335c06f691ad20e38c69",
+        "size": 77249
+      },
+      "source": {
+        "platform": "modrinth",
+        "projectId": "RYJzdkDr",
+        "versionId": "ry1hvo4l",
+        "versionType": "release",
+        "url": "https://modrinth.com/mod/create-threaded-trains"
+      },
+      "serverOnly": false,
+      "group": "create-optimization",
+      "notes": "按确认默认启用。仅在大型铁路网时考虑；有兼容性/死锁报告，保留此模组前请备份世界并观察是否冻结。"
+    }
+  ]
+}

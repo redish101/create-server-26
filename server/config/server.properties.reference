@@ -1,0 +1,36 @@
+# Create Server 26 初始 server.properties 参考配置。
+# 容器内 /data/server.properties 首次启动时由本模板复制；motd、enable-rcon、rcon.* 由环境变量覆盖。
+# 其余游戏规则可在首次启动后编辑 /data/server.properties 并重启。
+server-ip=
+server-port=25565
+max-players=3
+online-mode=true
+motd=Create Server 26 | NeoForge 1.21.1
+difficulty=normal
+gamemode=survival
+force-gamemode=false
+pvp=true
+allow-flight=true
+enable-command-block=true
+spawn-protection=0
+view-distance=8
+simulation-distance=6
+network-compression-threshold=256
+max-tick-time=60000
+level-name=world
+level-seed=
+level-type=minecraft:normal
+generate-structures=true
+allow-nether=true
+allow-end=true
+enable-rcon=false
+rcon.port=25575
+rcon.password=
+broadcast-rcon-to-ops=true
+enable-query=false
+white-list=false
+enforce-whitelist=false
+enforce-secure-profile=true
+player-idle-timeout=0
+entity-broadcast-range-percentage=100
+sync-chunk-writes=true

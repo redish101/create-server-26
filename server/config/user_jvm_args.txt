@@ -1,0 +1,7 @@
+# Create Server 26 参考 JVM 参数：JVM 堆硬上限建议 4–5G，Xms 与 Xmx 保持一致。
+# 容器运行时由 server/.env 的 JVM_OPTS 生成 /data/user_jvm_args.txt；此文件仅作参考。
+-Xms4G
+-Xmx4G
+-XX:+UseG1GC
+-XX:+DisableExplicitGC
+-XX:MaxTenuringThreshold=1
