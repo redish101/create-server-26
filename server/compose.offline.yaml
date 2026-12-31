@@ -2,8 +2,25 @@
 # 使用方式：复制为 docker-compose.yml 后执行 docker compose up -d。
 # 镜像来自已发布的 GHCR 20261231；启动前会确保 EULA=true 且关闭正版验证。
 services:
+  # 首次启动时自动创建 data 目录并修正权限，确保容器内 UID 1000 可写。
+  init-data:
+    image: ghcr.io/redish101/create-server-26:20261231
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        mkdir -p /data
+        chown -R 1000:1000 /data
+    restart: "no"
+    volumes:
+      - ./data:/data
+
   create-server:
     image: ghcr.io/redish101/create-server-26:20261231
+    depends_on:
+      init-data:
+        condition: service_completed_successfully
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
@@ -29,8 +46,5 @@ services:
       MOTD: "Create Server 26 | NeoForge 1.21.1"
       ENABLE_RCON: "false"
     volumes:
-      - minecraft-data:/data
-
-volumes:
-  minecraft-data:
-    name: create-server-26-data
+      # 相对于本 Compose 文件所在目录的 data 目录
+      - ./data:/data
