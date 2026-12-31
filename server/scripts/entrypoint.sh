@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create Server 26 容器入口：首次启动准备配置、校验 EULA、应用关键环境变量并启动 NeoForge。
+# Create Server 26 容器入口：首次启动准备配置、校验 EULA、应用关键环境变量，再交由 MCDR 启动 NeoForge。
 set -Eeuo pipefail
 
 MC_DIR="${MC_DIR:-/opt/minecraft}"
@@ -8,11 +8,16 @@ REFERENCE_DIR="$MC_DIR/reference"
 SERVER_PROPERTIES="$DATA_DIR/server.properties"
 EULA_FILE="$DATA_DIR/eula.txt"
 JVM_ARGS_FILE="$DATA_DIR/user_jvm_args.txt"
+MCDR_DIR="$DATA_DIR/mcdr"
+MCDR_CONFIG="$MCDR_DIR/config.yml"
+MCDR_PERMISSION="$MCDR_DIR/permission.yml"
+MCDR_TEMPLATE_DIR="$REFERENCE_DIR/mcdr"
 
 DEFAULT_JVM_OPTS="-Xms4G -Xmx4G -XX:+UseG1GC -XX:+DisableExplicitGC -XX:MaxTenuringThreshold=1"
 JVM_OPTS="${JVM_OPTS:-$DEFAULT_JVM_OPTS}"
 MOTD="${MOTD:-Create Server 26 | NeoForge 1.21.1}"
 EULA="${EULA:-false}"
+ENABLE_MCDR="${ENABLE_MCDR:-true}"
 ENABLE_RCON="${ENABLE_RCON:-false}"
 RCON_PORT="${RCON_PORT:-25575}"
 RCON_PASSWORD="${RCON_PASSWORD:-}"
@@ -92,5 +97,34 @@ fi
 
 echo "[entrypoint] Minecraft 1.21.1 / NeoForge ${NEOFORGE_VERSION} / Java 21"
 echo "[entrypoint] JVM_OPTS=${JVM_OPTS}"
+
+ENABLE_MCDR_LC=$(printf '%s' "$ENABLE_MCDR" | tr '[:upper:]' '[:lower:]')
+case "$ENABLE_MCDR_LC" in
+  true|1|yes|on)
+    mkdir -p "$MCDR_DIR"/{plugins,config,logs}
+    if [ ! -f "$MCDR_CONFIG" ]; then
+      cp "$MCDR_TEMPLATE_DIR/config.yml" "$MCDR_CONFIG"
+      echo "[entrypoint] 已根据模板创建 $MCDR_CONFIG（之后保留用户修改）"
+    fi
+    if [ ! -f "$MCDR_PERMISSION" ]; then
+      cp "$MCDR_TEMPLATE_DIR/permission.yml" "$MCDR_PERMISSION"
+    fi
+    if ! command -v mcdreforged >/dev/null 2>&1; then
+      echo "ERROR: ENABLE_MCDR=true 但镜像中找不到 mcdreforged；请使用包含 MCDR 的新镜像，或设置 ENABLE_MCDR=false" >&2
+      exit 1
+    fi
+    echo "[entrypoint] 已启用 MCDR（持久化目录 ${MCDR_DIR}）"
+    cd "$MCDR_DIR"
+    exec mcdreforged start --config "$MCDR_CONFIG" --permission "$MCDR_PERMISSION"
+    ;;
+  false|0|no|off)
+    echo "[entrypoint] ENABLE_MCDR=false，直接启动 NeoForge"
+    ;;
+  *)
+    echo "ERROR: ENABLE_MCDR 必须是 true 或 false，当前值：${ENABLE_MCDR}" >&2
+    exit 1
+    ;;
+esac
+
 cd "$MC_DIR"
 exec java @user_jvm_args.txt "@${BUNDLED_ARGS}" nogui

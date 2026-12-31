@@ -1,0 +1,8 @@
+# MCDReforged 权限配置；首次启动时复制到 /data/mcdr/permission.yml，之后保留用户修改。
+default_level: user
+
+owner:
+admin:
+helper:
+user:
+guest:

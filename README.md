@@ -1,6 +1,6 @@
 # Create Server 26
 
-Minecraft **1.21.1** / **NeoForge 21.1.x** / **Create 6.0.10** 的整合服务端与客户端模组包。仓库包含服务端 Docker 镜像、Docker Compose 参考配置、声明式模组清单，以及发布服务端镜像和客户端压缩包的 GitHub Actions 工作流。
+Minecraft **1.21.1** / **NeoForge 21.1.x** / **Create 6.0.10** 的整合服务端与客户端模组包。仓库包含内置 MCDReforged（MCDR）服务端管理的 Docker 镜像、Docker Compose 参考配置、声明式模组清单，以及发布服务端镜像和客户端压缩包的 GitHub Actions 工作流。
 
 版本目标锁定为 **Minecraft 1.21.1 + NeoForge 21.1.269 + Create 6.0.10 + Java 21**；模组使用的精确版本、下载地址和 SHA-512 哈希均固定在清单中，构建时从官方来源下载，不向仓库提交任何 JAR。
 
@@ -8,14 +8,17 @@ Minecraft **1.21.1** / **NeoForge 21.1.x** / **Create 6.0.10** 的整合服务�
 
 ```text
 server/
-  Dockerfile                  # 多阶段镜像：下载校验模组 → 安装 NeoForge → 精简 JRE 运行
+  Dockerfile                  # 多阶段镜像：下载校验模组 → 安装 NeoForge → 精简 JRE + MCDR 运行
   compose.yaml                # 可直接使用的服务端 Compose 配置
   .env.example                # Compose 环境变量参考
   mods.lock.json              # 服务端模组锁定清单（14 个）
   config/user_jvm_args.txt    # 参考 JVM 参数
   config/server.properties.reference  # 参考 server.properties 模板
+  config/mcdr/config.yml      # MCDR 默认配置模板（首次启动复制到 /data/mcdr）
+  config/mcdr/permission.yml  # MCDR 权限配置模板
   scripts/build_mods.py       # 下载并校验预构建模组 JAR
-  scripts/entrypoint.sh       # 容器入口：EULA、属性、JVM 参数与 RCON
+  scripts/entrypoint.sh       # 容器入口：EULA、属性、JVM 参数、RCON，然后启动 MCDR
+  scripts/start-neoforge.sh   # MCDR 调用的 NeoForge/Java 启动脚本
 client/
   mods.json                   # 客户端模组清单（27 个，4 个可选）
 scripts/
@@ -53,7 +56,7 @@ docker compose build          # 可选：--build-arg 或 .env 中的 APT_MIRROR 
 docker compose up -d
 ```
 
-镜像构建阶段只做三件事：按 `server/mods.lock.json` 从官方来源下载并校验全部 14 个预构建服务端模组 JAR、下载官方 NeoForge 21.1.269 安装器并校验 SHA-256、安装 NeoForge；不编译任何模组源码，也不反编译 Minecraft。运行阶段只保留 JRE、NeoForge 和模组，以 UID/GID `1000:1000` 运行。
+镜像构建阶段只做三件事：按 `server/mods.lock.json` 从官方来源下载并校验全部 14 个预构建服务端模组 JAR、下载官方 NeoForge 21.1.269 安装器并校验 SHA-256、安装 NeoForge；不编译任何模组源码，也不反编译 Minecraft。运行阶段保留 JRE、Python 3、NeoForge、模组和 MCDReforged 2.16.3，以 UID/GID `1000:1000` 运行。
 
 ### 环境变量（`server/.env`）
 
@@ -63,6 +66,7 @@ docker compose up -d
 | `MINECRAFT_PORT` | `25565` | 宿主机端口，映射到容器内 `25565/tcp`；容器内始终监听 25565 |
 | `EULA` | `false` | 设为 `true` 才表示同意 [Minecraft EULA](https://aka.ms/MinecraftEULA)；入口会写入 `/data/eula.txt`，未同意则拒绝启动 |
 | `JVM_OPTS` | `-Xms4G -Xmx4G -XX:+UseG1GC -XX:+DisableExplicitGC -XX:MaxTenuringThreshold=1` | 以空白分隔的 JVM 参数，每次启动写入 `/data/user_jvm_args.txt` |
+| `ENABLE_MCDR` | `true` | 默认通过 MCDReforged 启动并管理服务端；设为 `false` 时回退为直接启动 Java（需新版镜像） |
 | `MOTD` | `Create Server 26 \| NeoForge 1.21.1` | 每次启动覆盖 `server.properties` 的 `motd` |
 | `ENABLE_RCON` | `false` | RCON 默认关闭；设为 `true` 时必须同时设置非空 `RCON_PASSWORD`，否则拒绝启动 |
 | `RCON_PORT` | `25575` | 容器内 RCON 端口（1–65535） |
@@ -73,7 +77,7 @@ docker compose up -d
 
 - Minecraft 端口默认为宿主机 `25565/tcp` → 容器 `25565/tcp`。
 - RCON 默认关闭，Compose 中也默认不映射 25575。启用时在 `.env` 设置 `ENABLE_RCON=true`、非空 `RCON_PASSWORD`，并取消 `server/compose.yaml` 中 `127.0.0.1:${RCON_PORT:-25575}:25575/tcp` 的注释；映射只监听宿主机回环地址，不建议直接暴露到公网。
-- 所有可变数据放在 `/data`（Compose 使用命名卷 `minecraft-data`）：世界、`config/`、`logs/`、`crash-reports/`、`defaultconfigs/`、`local/`、`debug/`，以及 `server.properties`、`eula.txt`、`user_jvm_args.txt`、`ops.json`、`whitelist.json`、封禁列表和 `usercache.json`。镜像内 `/opt/minecraft` 下这些路径以符号链接指向 `/data`。
+- 所有可变数据放在 `/data`（Compose 使用命名卷 `minecraft-data`）：世界、`config/`、`logs/`、`crash-reports/`、`defaultconfigs/`、`local/`、`debug/`、`mcdr/`，以及 `server.properties`、`eula.txt`、`user_jvm_args.txt`、`ops.json`、`whitelist.json`、封禁列表和 `usercache.json`。镜像内 `/opt/minecraft` 下这些路径以符号链接指向 `/data`。
 - 如改用宿主机目录挂载（例如 `./data:/data`），先创建目录并授予 UID/GID 1000 写权限：`mkdir -p data && sudo chown -R 1000:1000 data`。
 - 备份/迁移前先 `docker compose down`，备份整个数据卷（默认项目名由目录名决定，通常为 `server_minecraft-data`，可用 `docker volume ls` 确认）：
 
@@ -81,6 +85,22 @@ docker compose up -d
   docker run --rm -v server_minecraft-data:/data -v "$PWD":/backup alpine \
     tar czf /backup/minecraft-data.tar.gz -C /data .
   ```
+
+### MCDR 控制台与插件
+
+镜像默认由 [MCDReforged](https://docs.mcdreforged.com/zh-cn/latest/) 2.16.3 包装并启动 NeoForge，`server/compose.yaml` 已开启 `stdin_open: true`：
+
+```bash
+docker compose attach create-server
+```
+
+- 直接输入 `list`、`op <玩家名>`、`stop` 等命令会转发给 Minecraft 服务端；以 `!!` 开头的命令由 MCDR 处理，例如 `!!MCDR status`、`!!MCDR plugin list`。
+- 退出附件会话先按 **Ctrl+P**，再按 **Ctrl+Q**；不要在附件里按 Ctrl+C（会中断服务器）。`docker compose exec create-server bash` 只进入容器 shell，不是服务端控制台。
+- 为适配 Docker 日志与附件，默认配置使用 `advanced_console: false`，并在 `enable_mcdr` 开启时以 `forge_handler` 解析 NeoForge 输出；不要同时把 `advanced_console` 改为 `true` 而未给容器分配 TTY。
+- MCDR 持久化目录为 `/data/mcdr`：`config.yml`、`permission.yml`、`plugins/`、`config/`（插件配置）与 `logs/`。`config.yml`/`permission.yml` 只在首次启动时从镜像模板复制，之后不会覆盖用户修改；升级默认配置可参考 `server/config/mcdr/config.yml`。
+- 插件放到 `/data/mcdr/plugins`（`docker cp` 或挂载），或在容器内执行 `docker compose exec create-server mcdreforged pim download <插件 ID> -o /data/mcdr/plugins`；需要 Python 依赖的插件可执行 `docker compose exec create-server mcdreforged pim pipi /data/mcdr/plugins/<插件文件>`。
+- 若某个插件或排障场景需要绕过 MCDR，在 `.env` 设置 `ENABLE_MCDR=false` 后重新创建容器，即回到入口直接启动 Java 的模式。
+- 小型主机的离线模式一键配置见 `server/compose.offline.yaml`；它使用 GHCR `latest` 镜像、把数据绑定到同目录 `./data` 并关闭正版验证。只有推送代码触发 CI 发布新镜像后，`latest` 才会包含 MCDR；如需固定版本，把其中的 `latest` 换成具体日期标签。
 
 ### 内存、JVM 与配置参考
 
@@ -180,7 +200,9 @@ CI 在 GitHub Release（tag `v<version>`）中发布**单个 zip 资源**：`cre
 python3 scripts/validate_manifests.py
 python3 -m unittest discover -s tests -v
 bash -n server/scripts/entrypoint.sh
+bash -n server/scripts/start-neoforge.sh
 docker compose -f server/compose.yaml --env-file server/.env.example config
+docker compose -f server/compose.offline.yaml config
 # 生成本地客户端包（下载到 build/client-mods，输出到 dist/）
 python3 scripts/build_client_pack.py --version 20261231
 ```

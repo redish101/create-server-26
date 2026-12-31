@@ -7,6 +7,8 @@ services:
       args:
         APT_MIRROR: ${APT_MIRROR:-}
     init: true
+    # 允许 docker compose attach create-server 向 MCDR 控制台输入命令。
+    stdin_open: true
     restart: unless-stopped
     stop_grace_period: 60s
     ports:
@@ -17,6 +19,7 @@ services:
       EULA: ${EULA:-false}
       JVM_OPTS: "${JVM_OPTS:--Xms4G -Xmx4G -XX:+UseG1GC -XX:+DisableExplicitGC -XX:MaxTenuringThreshold=1}"
       MOTD: "${MOTD:-Create Server 26 | NeoForge 1.21.1}"
+      ENABLE_MCDR: ${ENABLE_MCDR:-true}
       ENABLE_RCON: ${ENABLE_RCON:-false}
       RCON_PORT: ${RCON_PORT:-25575}
       RCON_PASSWORD: ${RCON_PASSWORD:-}

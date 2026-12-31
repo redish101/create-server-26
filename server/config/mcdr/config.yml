@@ -1,0 +1,57 @@
+# MCDReforged 容器默认配置。首次启动时复制到 /data/mcdr/config.yml；之后不会覆盖用户修改。
+# 官方配置参考：https://docs.mcdreforged.com/zh-cn/latest/configuration.html
+language: zh_cn
+
+# NeoForge 服务端工作目录；Java 启动参数由入口写入 /data/user_jvm_args.txt。
+working_directory: /opt/minecraft
+start_command: /usr/local/bin/start-neoforge.sh
+handler: forge_handler
+encoding: utf8
+decoding: utf8
+environment:
+environment_inherit: true
+
+# MCDR 自身的 RCON 客户端供插件查询使用；与 Minecraft 的 ENABLE_RCON 独立，按需修改。
+rcon:
+  enable: false
+  address: 127.0.0.1
+  port: 25575
+  password: ''
+
+# 相对路径以 MCDR 主目录 /data/mcdr 为基准。
+plugin_directories:
+  - plugins
+catalogue_meta_cache_ttl: 1200
+catalogue_meta_fetch_timeout: 15
+catalogue_meta_url:
+plugin_download_url:
+plugin_download_timeout: 15
+plugin_pip_install_extra_args:
+
+check_update: false
+# Docker 日志与 docker compose attach 需要行式控制台，不使用 prompt-toolkit 全屏界面。
+advanced_console: false
+http_proxy:
+https_proxy:
+telemetry: false
+
+disable_console_thread: false
+disable_console_color: false
+custom_handlers:
+custom_info_reactors:
+watchdog_threshold: 10
+handler_detection: true
+
+debug:
+  all: false
+  mcdr: false
+  process: false
+  handler: false
+  reactor: false
+  plugin: false
+  permission: false
+  command: false
+  task_executor: false
+  telemetry: false
+
+write_server_output_to_log_file: false

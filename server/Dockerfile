@@ -1,4 +1,4 @@
-# 多阶段构建：builder 下载/校验预构建模组并安装 NeoForge，runtime 仅保留 JRE 与已安装的 NeoForge。
+# 多阶段构建：builder 下载/校验预构建模组并安装 NeoForge，runtime 保留 JRE、NeoForge 与 MCDReforged。
 # 构建过程只下载官方预构建 JAR，不编译模组源码，也不反编译 Minecraft。
 FROM ubuntu:24.04 AS builder
 
@@ -39,6 +39,8 @@ FROM ubuntu:24.04 AS runtime
 
 ARG APT_MIRROR=
 ARG NEOFORGE_VERSION=21.1.269
+ARG MCDR_VERSION=2.16.3
+ARG PIP_INDEX_URL=https://pypi.org/simple
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN set -eux; \
@@ -46,19 +48,24 @@ RUN set -eux; \
       sed -i -E "s#https?://(archive|security)\.ubuntu\.com/ubuntu/?#${APT_MIRROR}#g; s#https?://ports\.ubuntu\.com/ubuntu-ports/?#${APT_MIRROR}#g" /etc/apt/sources.list.d/ubuntu.sources; \
     fi; \
     apt-get update; \
-    apt-get install -y --no-install-recommends bash openjdk-21-jre-headless; \
+    apt-get install -y --no-install-recommends bash ca-certificates openjdk-21-jre-headless python3 python3-pip; \
     rm -rf /var/lib/apt/lists/*
 
+RUN python3 -m pip install --no-cache-dir --disable-pip-version-check --break-system-packages \
+    --retries 10 --timeout 60 --index-url "${PIP_INDEX_URL}" "mcdreforged==${MCDR_VERSION}"
+
 LABEL org.opencontainers.image.title="Create Server 26" \
-      org.opencontainers.image.description="Minecraft 1.21.1 / NeoForge 21.1.269 / Create 6.0.10 server"
+      org.opencontainers.image.description="Minecraft 1.21.1 / NeoForge 21.1.269 / Create 6.0.10 server with MCDReforged"
 
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
     HOME=/data \
     NEOFORGE_VERSION=${NEOFORGE_VERSION} \
+    MCDR_VERSION=${MCDR_VERSION} \
     JVM_OPTS="-Xms4G -Xmx4G -XX:+UseG1GC -XX:+DisableExplicitGC -XX:MaxTenuringThreshold=1" \
     EULA=false \
     MOTD="Create Server 26 | NeoForge 1.21.1" \
+    ENABLE_MCDR=true \
     ENABLE_RCON=false \
     RCON_PORT=25575 \
     RCON_PASSWORD=
@@ -67,11 +74,13 @@ WORKDIR /opt/minecraft
 COPY --from=builder --chown=1000:1000 /opt/minecraft /opt/minecraft
 COPY --chown=1000:1000 config/server.properties.reference /opt/minecraft/reference/server.properties.reference
 COPY --chown=1000:1000 config/user_jvm_args.txt /opt/minecraft/reference/user_jvm_args.txt
+COPY --chown=1000:1000 config/mcdr /opt/minecraft/reference/mcdr
 COPY scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chown=1000:1000 scripts/start-neoforge.sh /usr/local/bin/start-neoforge.sh
 
 RUN set -eux; \
-    chmod 0755 /usr/local/bin/entrypoint.sh; \
-    mkdir -p /data/world /data/config /data/logs /data/crash-reports /data/defaultconfigs /data/local /data/debug; \
+    chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/start-neoforge.sh; \
+    mkdir -p /data/world /data/config /data/logs /data/crash-reports /data/defaultconfigs /data/local /data/debug /data/mcdr/plugins /data/mcdr/config /data/mcdr/logs; \
     cd /opt/minecraft; \
     for name in world config logs crash-reports defaultconfigs local debug; do \
       rm -rf "$name"; ln -s "/data/$name" "$name"; \

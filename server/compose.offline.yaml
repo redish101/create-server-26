@@ -1,10 +1,11 @@
 # 一键离线模式服务端（适用于 7GB 内存的 Ubuntu 24.04 x86_64 主机）。
 # 使用方式：复制为 docker-compose.yml 后执行 docker compose up -d。
-# 镜像来自已发布的 GHCR 20261231；启动前会确保 EULA=true 且关闭正版验证。
+# 镜像来自 GHCR latest（推送新版本后自动包含 MCDR）；启动前会确保 EULA=true 且关闭正版验证。
+# 如需固定某个已发布版本，可把下面两处 latest 改成具体日期标签（例如 20261231.1）。
 services:
   # 首次启动时自动创建 data 目录并修正权限，确保容器内 UID 1000 可写。
   init-data:
-    image: ghcr.io/redish101/create-server-26:20261231
+    image: ghcr.io/redish101/create-server-26:latest
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -17,7 +18,7 @@ services:
       - ./data:/data
 
   create-server:
-    image: ghcr.io/redish101/create-server-26:20261231
+    image: ghcr.io/redish101/create-server-26:latest
     depends_on:
       init-data:
         condition: service_completed_successfully
@@ -36,6 +37,7 @@ services:
         grep -q '^enforce-secure-profile=' /data/server.properties || printf 'enforce-secure-profile=false\n' >> /data/server.properties
         exec /usr/local/bin/entrypoint.sh
     init: true
+    stdin_open: true
     restart: unless-stopped
     stop_grace_period: 60s
     ports:
@@ -44,6 +46,7 @@ services:
       EULA: "true"
       JVM_OPTS: "-Xms4G -Xmx4G -XX:+UseG1GC -XX:+DisableExplicitGC -XX:MaxTenuringThreshold=1"
       MOTD: "Create Server 26 | NeoForge 1.21.1"
+      ENABLE_MCDR: "true"
       ENABLE_RCON: "false"
     volumes:
       # 相对于本 Compose 文件所在目录的 data 目录
