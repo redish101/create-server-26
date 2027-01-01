@@ -1,6 +1,7 @@
 # 一键离线模式服务端（适用于 7GB 内存的 Ubuntu 24.04 x86_64 主机）。
 # 使用方式：复制为 docker-compose.yml 后执行 docker compose up -d。
 # 镜像来自 GHCR latest（推送新版本后自动包含 MCDR）；启动前会确保 EULA=true 且关闭正版验证。
+# 新镜像的服务端内置纯服务端 SkinRestorer：离线模式会自动拉取正版玩家皮肤，客户端无需额外安装。
 # 如需固定某个已发布版本，可把下面两处 latest 改成具体日期标签（例如 20261231.1）。
 services:
   # 首次启动时自动创建 data 目录并修正权限，确保容器内 UID 1000 可写。

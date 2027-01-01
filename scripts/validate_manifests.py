@@ -17,6 +17,7 @@ EXPECTED_HEADER = {"schemaVersion": 1, "minecraft": "1.21.1", "neoforge": "21.1.
 SERVER_IDS = [
     "create", "lithium", "ferritecore", "modernfix", "scalablelux", "clumps", "spark",
     "alltheleaks", "kineticboost", "cao", "stellar", "arcadia", "lazytick", "threaded-trains",
+    "skinrestorer",
 ]
 CLIENT_IDS = [
     "create", "lithium", "ferritecore", "modernfix", "scalablelux", "clumps", "spark",
@@ -25,8 +26,9 @@ CLIENT_IDS = [
     "sodium", "iris", "immediatelyfast", "entityculling", "inventory-tweaks", "lambdynamiclights",
 ]
 OPTIONAL_IDS = {"xaeros-world-map", "iris", "inventory-tweaks", "lambdynamiclights"}
-SERVER_REQUIRED_IDS = set(CLIENT_IDS[:14])
-SERVER_GROUPS = {"create", "performance-base", "create-optimization"}
+SERVER_ONLY_IDS = {"skinrestorer"}
+SERVER_REQUIRED_IDS = set(CLIENT_IDS) & set(SERVER_IDS)
+SERVER_GROUPS = {"create", "performance-base", "create-optimization", "server-utility"}
 SHA512_RE = re.compile(r"^[0-9a-f]{128}$")
 
 
@@ -80,8 +82,12 @@ def validate_server_lock(lock: object) -> list[str]:
                 errors.append(f"{prefix}: {key} 必须是非空字符串")
         if mod.get("group") not in SERVER_GROUPS:
             errors.append(f"{prefix}: group 非法: {mod.get('group')!r}")
-        if mod.get("serverOnly") is not False:
-            errors.append(f"{prefix}: serverOnly 应为 False（所有模组均为预构建下载）")
+        expected_server_only = mod_id in SERVER_ONLY_IDS
+        if mod.get("serverOnly") is not expected_server_only:
+            if expected_server_only:
+                errors.append(f"{prefix}: serverOnly 应为 True（纯服务端模组，不进入客户端包）")
+            else:
+                errors.append(f"{prefix}: serverOnly 应为 False（服务端/客户端共用的预构建下载模组）")
         source = mod.get("source")
         if not isinstance(source, dict):
             errors.append(f"{prefix}: source 必须是对象")
@@ -143,7 +149,12 @@ def validate_repository(repo_root: Path = ROOT) -> list[str]:
 
     server_by_id = {mod.get("id"): mod for mod in server_mods}
     client_by_id = {mod["id"]: mod for mod in client_mods}
+    for mod_id in sorted(SERVER_ONLY_IDS):
+        if mod_id in client_by_id:
+            errors.append(f"纯服务端模组 {mod_id} 不应出现在客户端清单中")
     for mod_id in SERVER_IDS:
+        if mod_id in SERVER_ONLY_IDS:
+            continue
         server_mod = server_by_id.get(mod_id)
         client_mod = client_by_id.get(mod_id)
         if server_mod is None or client_mod is None:
@@ -181,8 +192,9 @@ def main() -> int:
     server_lock = json.loads((ROOT / "server" / "mods.lock.json").read_text(encoding="utf-8"))
     client_manifest = json.loads((ROOT / "client" / "mods.json").read_text(encoding="utf-8"))
     optional_count = sum(1 for mod in client_manifest["mods"] if mod["optional"])
+    server_only_count = sum(1 for mod in server_lock["mods"] if mod.get("serverOnly"))
     print(
-        f"OK: server {len(server_lock['mods'])} mods; "
+        f"OK: server {len(server_lock['mods'])} mods ({server_only_count} server-only); "
         f"client {len(client_manifest['mods'])} mods ({optional_count} optional, all included)"
     )
     return 0

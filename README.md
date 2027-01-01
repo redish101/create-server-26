@@ -11,7 +11,7 @@ server/
   Dockerfile                  # 多阶段镜像：下载校验模组 → 安装 NeoForge → 精简 JRE + MCDR 运行
   compose.yaml                # 可直接使用的服务端 Compose 配置
   .env.example                # Compose 环境变量参考
-  mods.lock.json              # 服务端模组锁定清单（14 个）
+  mods.lock.json              # 服务端模组锁定清单（15 个，含 1 个纯服务端模组）
   config/user_jvm_args.txt    # 参考 JVM 参数
   config/server.properties.reference  # 参考 server.properties 模板
   config/mcdr/config.yml      # MCDR 默认配置模板（首次启动复制到 /data/mcdr）
@@ -56,7 +56,7 @@ docker compose build          # 可选：--build-arg 或 .env 中的 APT_MIRROR 
 docker compose up -d
 ```
 
-镜像构建阶段只做三件事：按 `server/mods.lock.json` 从官方来源下载并校验全部 14 个预构建服务端模组 JAR、下载官方 NeoForge 21.1.269 安装器并校验 SHA-256、安装 NeoForge；不编译任何模组源码，也不反编译 Minecraft。运行阶段保留 JRE、Python 3、NeoForge、模组和 MCDReforged 2.16.3，以 UID/GID `1000:1000` 运行。
+镜像构建阶段只做三件事：按 `server/mods.lock.json` 从官方来源下载并校验全部 15 个预构建服务端模组 JAR、下载官方 NeoForge 21.1.269 安装器并校验 SHA-256、安装 NeoForge；不编译任何模组源码，也不反编译 Minecraft。运行阶段保留 JRE、Python 3、NeoForge、模组和 MCDReforged 2.16.3，以 UID/GID `1000:1000` 运行。
 
 ### 环境变量（`server/.env`）
 
@@ -109,7 +109,7 @@ docker compose attach create-server
 - 参考 `server/config/server.properties.reference` 给出了面向小规模协作的初始配置（3 人上限、视距 8、模拟距离 6、开启正版验证、允许飞行等）。首次启动时复制为 `/data/server.properties`，之后保留数据卷中的手工修改；容器只会在每次启动时强制覆盖 `motd`、`enable-rcon`，以及启用 RCON 时的端口和密码。
 - 按参考文档，默认**不修改** Create 的 `serverconfig` 默认值（`maxBlocksMoved=2048`、`maxAssemblyLength=128`）；这些配置由服务端首次启动生成，只有明确诊断出瓶颈并备份世界后才考虑调整。
 
-### 服务端模组清单（14 个）
+### 服务端模组清单（15 个）
 
 精确文件名、URL、SHA-512 和选择理由见 `server/mods.lock.json`。
 
@@ -129,6 +129,14 @@ docker compose attach create-server
 | Arcadia Patch Create | 1.4.5 | Create 兼容补丁与优化 |
 | Create: LazyTick | 1.21.1-2.6.25-6.0.10 | 空闲机器轮询优化 |
 | Create: Threaded Trains | 1.21.1-1.0.0 | 默认启用；存在兼容/死锁风险，见“已知风险” |
+| SkinRestorer | 2.11.1+1.21-neoforge | **纯服务端**皮肤管理；离线模式自动拉取正版皮肤，离线玩家可用 `/skin` 设置皮肤；客户端无需安装 |
+
+### 皮肤显示（SkinRestorer）
+
+- 服务端镜像额外内置纯服务端模组 **SkinRestorer 2.11.1+1.21-neoforge**；它不会改变 `online-mode` 或其他登录验证设置。正版验证关闭时，正版玩家进入离线模式服务器后，服务端仍会按名字自动拉取其 Mojang 皮肤。
+- **客户端不需要安装 SkinRestorer**，它也不在客户端压缩包中：该模组不注册必需的网络通道，客户端保持原来的 27 个模组即可正常连接。
+- 首次启动后会生成 `/data/config/skinrestorer/config.json`，并随 `/data` 持久化；已有配置不会被镜像覆盖。
+- 离线玩家想使用自己的皮肤，可在游戏内用 `/skin set ely.by <玩家名>` 或 `/skin set web classic <图片直链>`（`<...>` 为占位符，实际参数可按 Tab 补全；使用图片直链时服务端需能访问该地址）。命令与权限细节以游戏内 `/skin` 补全和 [SkinRestorer 文档](https://modrinth.com/mod/skinrestorer) 为准。
 
 ## 客户端
 
@@ -146,7 +154,7 @@ CI 在 GitHub Release（tag `v<version>`）中发布**单个 zip 资源**：`cre
 
 完整字段（名称、版本、来源、文件名、SHA-512、大小、是否可选、是否服务端同版本必需、备注）见 `client/mods.json`。
 
-**与服务器一致的必需模组（14 个）**：Create 6.0.10、Lithium 0.15.4、FerriteCore 7.0.3、ModernFix 5.29.2、ScalableLux 0.1.0.1、Clumps 19.0.0.1、spark 1.10.124、AllTheLeaks 1.1.16、Kinetic Boost 1.0.1、CAO 1.7、Stellar 1.1.5、Arcadia Patch Create 1.4.5、LazyTick 2.6.25-6.0.10、Threaded Trains 1.0.0。这些服务端模组未声明 `displayTest`，客户端缺少它们会被 NeoForge 视为版本不匹配；因此虽然主要是服务端优化，也随客户端包提供。服务端没有额外的 server-only 模组，两端的 14 个共有模组版本完全一致。
+**与服务器一致的必需模组（14 个）**：Create 6.0.10、Lithium 0.15.4、FerriteCore 7.0.3、ModernFix 5.29.2、ScalableLux 0.1.0.1、Clumps 19.0.0.1、spark 1.10.124、AllTheLeaks 1.1.16、Kinetic Boost 1.0.1、CAO 1.7、Stellar 1.1.5、Arcadia Patch Create 1.4.5、LazyTick 2.6.25-6.0.10、Threaded Trains 1.0.0。这 14 个共用模组在客户端包中保持与服务端完全相同的版本、文件名和哈希，以保证两端功能与网络兼容；因此其中主要是服务端优化的模组也随客户端包提供。服务端另有一个纯服务端模组 SkinRestorer（见“皮肤显示”），客户端包不包含它，也不需要安装。
 
 **客户端专属（13 个）**：
 
@@ -178,7 +186,7 @@ CI 在 GitHub Release（tag `v<version>`）中发布**单个 zip 资源**：`cre
 - **Threaded Trains**：参考文档指出仅大型铁路网需要，存在兼容性/死锁报告。当前按确认默认保留在服务端与客户端中；若出现服务器冻结，先备份世界，再考虑从两端同时移除 `threaded-trains` 并重启。
 - **EntityCulling**：客户端若偶发崩溃，优先排查并从客户端 `mods/` 移除它。
 - **Iris**：使用 beta 版本是为了匹配锁定的 Sodium 0.8.15；升级或降级前检查二者兼容声明。
-- **Stellar / Arcadia**：虽然以服务端优化为主，但未设置 `displayTest`，客户端也必须安装；清单已处理。
+- **Stellar / Arcadia**：虽然以服务端优化为主，但仍随客户端包提供，以保证两端版本与功能兼容；清单已固定为相同版本。
 - **Factory Graph 未包含**：参考文档将它列为“按诊断追加”的第二批模组；上游仅提供源码、没有预构建 JAR，源码构建会触发 Minecraft 反编译，构建慢且对内存和外部仓库依赖较高。本仓库明确不采用它，服务端与客户端均不包含；如以后需要，应等待上游发布预构建 JAR 后再以锁定哈希的方式加入。
 - **配置**：本仓库提供的是模组列表与服务端运维参考，不提供游戏内模组配置；Create 默认 `serverconfig` 保持不变。
 
